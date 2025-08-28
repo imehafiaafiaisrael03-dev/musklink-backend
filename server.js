@@ -1,32 +1,41 @@
+// Import dependencies
 const express = require("express");
 const fs = require("fs");
 const bodyParser = require("body-parser");
 
+// Create express app
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
+// ✅ Middleware
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.json());
 
-// Route to capture emails
-app.post("/signup", (req, res) => {
-  const email = req.body.email;
+// ✅ Default homepage
+app.get("/", (req, res) => {
+  res.send("musklink backend is running 🚀");
+});
+
+// ✅ Early access route
+app.post("/api/early-access", (req, res) => {
+  const { email } = req.body;
+
   if (!email) {
-    return res.status(400).send("Email is required");
+    return res.status(400).json({ message: "❌ Email is required" });
   }
 
-  // Save to a file (emails.csv)
-  fs.appendFileSync("emails.csv", `${email}\n`);
-  res.send("Email saved successfully!");
+  // For now, just confirm receipt
+  res.json({ message: `✅ Email received: ${email}` });
 });
 
-// Home route
-app.get("/", (req, res) => {
-  res.send("Musklink backend is running 🚀");
+// (Optional) Old signup route
+app.post("/signup", (req, res) => {
+  const { email } = req.body;
+  res.json({ message: `Signup route working for ${email}` });
 });
 
-// Start server
+// ✅ Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
